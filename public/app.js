@@ -20,8 +20,9 @@ let lesionClassifierModel;
 const runtimeStatus = document.querySelector('#runtime-status');
 const preview = document.querySelector('#image-preview');
 const uploadInput = document.querySelector('#upload-input');
-const analyzeButton = document.querySelector('#analyze-button');
+const cameraInput = document.querySelector('#camera-input');
 const predictionList = document.querySelector('#prediction-list');
+const imageSources = document.querySelectorAll('.image-source');
 
 function setStatus(message, kind = 'neutral') {
   runtimeStatus.textContent = message;
@@ -48,6 +49,13 @@ function renderPredictions(values) {
     });
 }
 
+function setImageSourcesDisabled(disabled) {
+  imageSources.forEach((source) => {
+    source.toggleAttribute('aria-disabled', disabled);
+    source.classList.toggle('is-disabled', disabled);
+  });
+}
+
 async function loadModels() {
   if (!window.tf) {
     setStatus('TensorFlow.js를 불러오지 못했습니다.', 'error');
@@ -59,10 +67,9 @@ async function loadModels() {
       tf.loadLayersModel(MODEL_PATHS.skinFilter),
       tf.loadLayersModel(MODEL_PATHS.lesionClassifier)
     ]);
-    analyzeButton.disabled = false;
-    setStatus('로컬 모델 파일을 불러왔습니다.', 'success');
+    setStatus('로컬 모델 파일을 불러왔습니다. 사진을 선택하거나 촬영해 보세요.', 'success');
   } catch {
-    setStatus('공개본에는 모델 가중치가 포함되지 않아 분류 실행이 비활성화되어 있습니다.', 'neutral');
+    setStatus('공개본에는 모델 가중치가 포함되지 않아 분류 결과를 표시하지 않습니다.', 'neutral');
   }
 }
 
@@ -72,16 +79,22 @@ function handleImageSelection(event) {
 
   selectedImage = new Image();
   selectedImage.alt = '선택한 이미지 미리보기';
-  selectedImage.onload = () => URL.revokeObjectURL(selectedImage.src);
+  selectedImage.onload = () => {
+    URL.revokeObjectURL(selectedImage.src);
+    runPrediction();
+  };
   selectedImage.src = URL.createObjectURL(file);
   preview.replaceChildren(selectedImage);
-  renderMessage(skinFilterModel ? '분류 실행 버튼을 눌러 결과를 확인하세요.' : '이미지는 브라우저에서만 미리보기로 표시됩니다.');
+  renderMessage(skinFilterModel ? '이미지를 처리하는 중입니다.' : '이미지는 브라우저에서만 미리보기로 표시됩니다.');
 }
 
 async function runPrediction() {
-  if (!selectedImage || !skinFilterModel || !lesionClassifierModel) return;
+  if (!selectedImage || !skinFilterModel || !lesionClassifierModel) {
+    renderMessage('공개본에는 모델 가중치가 포함되지 않아 결과를 표시하지 않습니다.');
+    return;
+  }
 
-  analyzeButton.disabled = true;
+  setImageSourcesDisabled(true);
   setStatus('브라우저에서 이미지를 처리하는 중입니다.', 'neutral');
 
   const input = tf.browser.fromPixels(selectedImage)
@@ -104,11 +117,11 @@ async function runPrediction() {
     renderMessage('분류 중 오류가 발생했습니다. 모델 파일과 입력 형식을 확인하세요.');
   } finally {
     input.dispose();
-    analyzeButton.disabled = false;
+    setImageSourcesDisabled(false);
     setStatus('처리가 끝났습니다. 이미지와 결과는 외부에 저장하지 않습니다.', 'success');
   }
 }
 
 uploadInput.addEventListener('change', handleImageSelection);
-analyzeButton.addEventListener('click', runPrediction);
+cameraInput.addEventListener('change', handleImageSelection);
 loadModels();

@@ -38,10 +38,12 @@
           <p>선택한 이미지가 여기에 표시됩니다.</p>
         </div>
         <div class="controls">
-          <label class="button button-primary" for="upload-input">이미지 선택</label>
+          <label class="button button-primary image-source" for="upload-input">사진 선택</label>
           <input id="upload-input" type="file" accept="image/*">
+          <label class="button button-secondary image-source" for="camera-input">사진 촬영</label>
+          <input id="camera-input" type="file" accept="image/*" capture="environment">
           <p class="control-help">선택한 이미지는 이 브라우저 밖으로 전송하거나 저장하지 않습니다.</p>
-          <button id="analyze-button" class="button button-secondary" type="button" disabled>분류 실행</button>
+          <p class="control-help">모델을 제공한 경우 이미지를 선택하면 피부 여부 확인과 병변 분류를 차례로 실행합니다.</p>
         </div>
       </div>
     </section>

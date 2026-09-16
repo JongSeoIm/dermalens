@@ -10,4 +10,4 @@ public/models/
 └── lesion-classifier/model.json
 ```
 
-각 `model.json`이 참조하는 가중치 shard도 같은 폴더에 둡니다. 모델을 제공하지 않으면 웹 UI는 열리지만 분류 실행 버튼은 비활성화됩니다.
+각 `model.json`이 참조하는 가중치 shard도 같은 폴더에 둡니다. 모델을 제공하지 않으면 웹 UI는 열리지만 분류 결과를 표시하지 않습니다.
