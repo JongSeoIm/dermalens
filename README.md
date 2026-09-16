@@ -67,10 +67,27 @@
 
 ### 학습 과정 비교
 
-| 지표 | 이전 실행 | 현재 실행 |
-| --- | --- | --- |
-| 손실 | <img src="docs/images/previous-loss.png" width="320" alt="이전 실행의 학습 및 검증 손실"> | <img src="docs/images/current-loss.png" width="320" alt="현재 실행의 학습 및 검증 손실"> |
-| 정확도 | <img src="docs/images/previous-accuracy.png" width="320" alt="이전 실행의 학습 및 검증 정확도"> | <img src="docs/images/current-accuracy.png" width="320" alt="현재 실행의 학습 및 검증 정확도"> |
+<table align="center">
+  <thead>
+    <tr>
+      <th>지표</th>
+      <th>이전 실행</th>
+      <th>현재 실행</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>손실</th>
+      <td align="center"><img src="docs/images/previous-loss.png" width="280" alt="이전 실행의 학습 및 검증 손실"></td>
+      <td align="center"><img src="docs/images/current-loss.png" width="280" alt="현재 실행의 학습 및 검증 손실"></td>
+    </tr>
+    <tr>
+      <th>정확도</th>
+      <td align="center"><img src="docs/images/previous-accuracy.png" width="280" alt="이전 실행의 학습 및 검증 정확도"></td>
+      <td align="center"><img src="docs/images/current-accuracy.png" width="280" alt="현재 실행의 학습 및 검증 정확도"></td>
+    </tr>
+  </tbody>
+</table>
 
 최종 발표 자료에 기록된 이전·현재 Top-3 학습 실행의 손실·정확도 곡선입니다. 그래프는 학습 과정의 추이를 보여 주는 자료이며, 독립 테스트 세트의 성능 지표가 아닙니다. 따라서 외부 연구의 정확도·민감도 수치나 그래프에서 읽은 근사값을 이 프로젝트의 성능으로 제시하지 않습니다.
 
