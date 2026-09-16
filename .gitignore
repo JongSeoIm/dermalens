@@ -20,6 +20,10 @@ public/models/lesion-classifier/
 records/
 uploads/
 
+# 로컬 데이터셋과 학습 산출물
+data/HAM10000/
+artifacts/
+
 # Python
 __pycache__/
 *.pyc
