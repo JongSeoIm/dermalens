@@ -8,6 +8,16 @@ public/config.js
 # Jupyter 체크포인트
 .ipynb_checkpoints/
 
+# 학습 산출물 및 TensorFlow.js 변환 가중치
+*.h5
+*.keras
+*.bin
+final_model_kaggle_version/
+
+# 사용자 업로드 이미지와 진단 기록 내보내기
+records/
+uploads/
+
 # Python
 __pycache__/
 *.pyc
