@@ -1,217 +1,94 @@
-# Skin Lesion Diagnosis Assistant System
+# Skin Lesion Classification
 
-본 프로젝트는 피부 병변 이미지를 이용한 다중 분류 기반 피부암 진단 보조 시스템 개발을 목표로 한다.
+> 피부 병변 이미지를 입력받아 피부 여부를 먼저 확인하고, 7개 병변 범주의 상위 3개 후보를 표시하도록 구성한 브라우저 기반 분류 보조 프로토타입
 
-국내 피부암 환자는 지난 20년간 약 7배 증가하였으며, 흑색종(melanoma)은 치료 시기가 늦어질수록 사망 위험이 뚜렷하게 증가하는 것으로 보고된다. 그러나 피부암 진단은 여전히 피부과 전문의의 육안 검사에 크게 의존하고 있어, 진단을 보조할 수 있는 AI 시스템의 필요성이 제기된다. 본 프로젝트에서는 HAM10000 데이터셋을 기반으로 MobileNet 전이학습 모델을 학습하고, 이를 TensorFlow.js로 변환하여 서버 없이 브라우저에서 직접 추론하는 웹 기반 자동 진단 시스템으로 구현하였다.
+<p align="center">
+  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black" alt="JavaScript">
+  <img src="https://img.shields.io/badge/TensorFlow.js-FF6F00?style=flat-square&logo=tensorflow&logoColor=white" alt="TensorFlow.js">
+  <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/Keras-D00000?style=flat-square&logo=keras&logoColor=white" alt="Keras">
+</p>
 
-- **기간**: 25-1학기 (설계 및 프로젝트 심화 I)
-- **팀 구성**: 3조 — 금진호(21615005), 송성헌(21615019), 임종서(21615036), 조은채(22615043)
-- **담당 교수**: 조용석, 강병익
+> 이 저장소는 2025-1학기 4인 팀 프로젝트를 포트폴리오용으로 다시 정리한 공개 버전입니다. 이미지 분류 결과는 의료 진단이나 치료 판단을 대체하지 않습니다.
 
-## Role Distribution
+- 진행 기간: 2025-1학기
+- 참여 인원: 4명
 
-| 팀원 | 역할 |
-|---|---|
-| 금진호 | 데이터셋 수집 및 전처리 |
-| 송성헌 | 웹 UI 개선 및 통합, Firebase 연동 |
-| 임종서 | 모델 구성 및 학습, 비교군 성능 분석 |
-| 조은채 | 테스트 및 시연 시스템 구축, 성능 분석 및 시각화 |
+## 문제와 목적
 
-본 저장소는 팀원 송성헌이 담당한 웹 UI 통합 및 Firebase 연동 결과물을 중심으로 정리한 개인 기록용 저장소이다.
+피부 병변 이미지는 범주마다 외형이 비슷할 수 있어 단일 예측만으로 사용자가 불확실성을 파악하기 어렵습니다. 이 프로젝트는 피부 이미지가 아닌 입력을 먼저 걸러내고, 병변 분류 결과에서 확률이 높은 세 후보를 함께 보여 주는 보조 흐름을 구현하는 것을 목표로 했습니다.
 
-## Project Overview
+## 시스템 구조
 
-```text
-Image Upload or Camera Capture
-→ Skin Filter Model Inference (Skin / Non-Skin)
-→ Lesion Classification Model Inference
-→ Top-3 Probability Result
-→ Firebase Firestore / Realtime Database Log
-```
+브라우저는 이미지 파일을 미리보기로 표시한 뒤, 로컬에 배치한 TensorFlow.js 모델로 피부 여부와 병변 범주를 차례로 추론합니다. 공개 저장소에는 데이터셋, 모델 가중치, 원본 병변 이미지와 외부 저장소 연결 정보를 넣지 않았습니다.
 
-## Main Features
+| 구성 요소 | 실제 역할 | 코드 근거 |
+| --- | --- | --- |
+| 공개용 웹 화면 | 이미지 선택, 모델 상태, 결과 영역과 사용 범위 표시 | [`public/index.html`](public/index.html), [`public/styles.css`](public/styles.css) |
+| 브라우저 추론 흐름 | 이미지 전처리, 피부 사전 필터, 7개 범주 확률 정렬과 Top-3 표시 | [`public/app.js`](public/app.js) |
+| 모델 배치 안내 | 로컬 TensorFlow.js 모델 경로와 공개 제외 범위 설명 | [`public/models/README.md`](public/models/README.md) |
+| 학습 코드 | HAM10000 기반 데이터 분할, MobileNet 전이학습, 클래스 가중치와 평가 흐름 | [`training/Final_SkinDisease.ipynb`](training/Final_SkinDisease.ipynb) |
 
-- 사진 업로드 및 카메라 촬영 기반 이미지 입력
-- 피부 이미지 여부 사전 판별 (오분류 방지용 필터 모델)
-- 피부 병변 7종 분류 및 Top-3 확률 제시
-- Firebase Firestore, Storage, Realtime Database 연동 결과 저장
-- 진단 기록 히스토리 페이지 제공
-- 브라우저 내 TensorFlow.js 추론 구조 (서버 추론 없음)
+추론 코드의 세부 흐름과 공개용 구조 선택은 [웹 구조와 데이터 경계](docs/architecture.md)에 정리했습니다.
 
-## Project Structure
+## UI 프로토타입
 
-```text
-25-1_SkinCancer/
-├── README.md
-├── .gitignore
-├── firebase.json
-├── .firebaserc
-│
-├── public/
-│   ├── index.html
-│   ├── faq.html
-│   ├── history.html
-│   ├── config.example.js
-│   ├── config.js
-│   ├── css/
-│   ├── assets/
-│   └── final_model_kaggle_version/
-│       ├── skin_filter_model/
-│       └── lesion_model/
-│
-├── training/
-│   ├── Final_SkinDisease.ipynb
-│   └── skin_cancer_model.h5
-│
-└── legacy/
-    └── jscript/
-```
+| 이미지 선택 화면 | 모델 미포함 상태 | 기록 정책 |
+| --- | --- | --- |
+| 이미지 미리보기와 파일 선택 UI를 제공합니다. | 가중치가 없을 때 실행 버튼을 비활성화하고 이유를 표시합니다. | 이미지와 결과를 외부 서비스에 저장하지 않는 공개본 정책을 안내합니다. |
+| [`index.html`](public/index.html) | [`app.js`](public/app.js) | [`history.html`](public/history.html) |
 
-수업 과정에서 생성된 발표 자료, 보고서 및 매뉴얼은 실행 코드와 분리하여
-`documentation/course-materials/`에 보관한다. 자세한 구성은 해당 폴더의 안내를 참고한다.
+공개 저장소에는 실제 피부 병변 이미지나 개인 진단 기록이 포함되지 않습니다. UI 캡처를 추가할 때도 개인정보가 없는 테스트 상태만 사용합니다.
 
-## Source Code Description
+## 핵심 기능과 확인 가능한 범위
 
-| Path | Description |
-|---|---|
-| `public/index.html` | 이미지 업로드, 모델 로드, 추론 및 결과 표시 로직을 포함한 메인 페이지 |
-| `public/faq.html` | 앱 소개 및 사용 안내 페이지 |
-| `public/history.html` | Firebase 기반 진단 기록 조회 페이지 |
-| `public/config.example.js` | Firebase 설정 템플릿 |
-| `public/config.js` | 실제 Firebase 프로젝트 키 (저장소에 포함하지 않음) |
-| `public/final_model_kaggle_version/skin_filter_model/` | 피부 여부 판별용 TensorFlow.js 변환 모델 |
-| `public/final_model_kaggle_version/lesion_model/` | 피부 병변 7종 분류용 TensorFlow.js 변환 모델 |
-| `training/Final_SkinDisease.ipynb` | HAM10000 데이터 전처리, MobileNet 학습, 평가 전체 과정 |
-| `training/skin_cancer_model.h5` | 학습된 Keras 모델 원본 |
-| `legacy/jscript/` | 초기 버전 스크립트 (현재 미사용, 참고용 보관) |
+### 두 단계 이미지 분류 흐름
 
-## Dataset
+이미지를 224×224 크기로 변환한 뒤 피부 여부 사전 필터를 먼저 실행합니다. 필터를 통과한 경우에만 7개 병변 범주의 확률을 내림차순으로 정렬해 상위 3개를 표시합니다.
 
-본 프로젝트는 [HAM10000 (Human Against Machine with 10000 training images)](https://www.kaggle.com/datasets/kmader/skin-cancer-mnist-ham10000) 데이터셋을 사용한다. HAM10000은 오스트리아 그라츠 이과대학에서 수집한 피부 병변 진단용 이미지 데이터셋으로, 총 10,015장의 이미지로 구성된다.
+### 공개용 데이터 경계
 
-분류 대상 7개 클래스(MEL, NV, BCC, AKIEC, BKL, DF, VASC)는 ISIC 2018, 2019, 2020 Challenge에서 공식 다중 분류 과제로 채택된 표준 구성이다. 임상적으로 중요하고 실제 진단에서 자주 나타나는 병변이며, 딥러닝 학습 시 클래스 간 시각적 유사성과 다양성을 함께 확보할 수 있어 기존 연구와의 비교 및 재현성 확보에도 적합하다.
+원본 구현에는 Firebase Realtime Database에 이미지와 예측 결과를 기록하는 기능이 있었습니다. 공개용 정리에서는 외부 저장·조회 코드를 제거해 이미지와 결과가 브라우저 밖으로 전송되지 않도록 바꿨습니다. 모델 가중치도 별도 보관하며, 가중치를 제공하지 않은 상태에서는 UI만 확인할 수 있습니다.
 
-데이터셋 원본 이미지 및 메타데이터는 용량 문제로 GitHub 저장소에 포함하지 않는다. 모델을 재학습하려면 데이터셋을 직접 다운로드한 뒤 `training/Final_SkinDisease.ipynb` 내 경로 설정에 맞게 배치해야 한다.
+### 학습 코드 보존
 
-## Model Pipeline
+노트북에는 HAM10000 메타데이터와 이미지 폴더를 기준으로 데이터 분할, 증강, MobileNet 전이학습, 클래스 불균형 보정, 검증 세트 평가를 구성한 코드가 남아 있습니다. 공개본에서는 원본 데이터 행, 실행 출력, 로컬 절대 경로와 학습 산출물을 제거했습니다.
 
-학습은 Keras 기반으로 진행하며, MobileNet(ImageNet pretrained)을 사용한다. MobileNet은 일반적인 합성곱 대비 연산량과 파라미터 수가 적어 모바일 및 브라우저 환경에 최적화되어 있고, 모델 크기와 속도를 조절해 성능과 속도 사이 균형을 맞출 수 있으며, 사전 학습된 가중치를 지원하여 소규모 데이터셋에서도 빠르게 성능을 확보할 수 있다는 점에서 선택하였다.
+## 내가 담당한 역할
 
-```text
-HAM10000 Metadata Split (train / val)
-→ Class-wise Image Directory Construction
-→ Data Augmentation (Minority Class)
-→ MobileNet Transfer Learning
-→ Class Weight 기반 불균형 보정
-→ Keras .h5 Model
-→ TensorFlow.js Conversion
-```
+기존 프로젝트 기록과 현재 학습 코드에서 확인되는 범위를 기준으로 다음을 정리했습니다.
 
-학습된 `.h5` 모델은 `tensorflowjs_converter`를 통해 `model.json` + 가중치 shard 형태로 변환하여 `public/final_model_kaggle_version/`에 배치한다.
+- MobileNet 기반 7개 병변 범주 분류 학습 코드 구성
+- 클래스 가중치 적용, 검증 세트 평가와 혼동 행렬·분류 리포트 코드 작성
+- 공개용 포트폴리오 정리 과정에서 학습 산출물, 원본 이미지와 외부 저장 연결을 분리
 
-### 참고 연구 성능 비교
+팀 프로젝트의 공동 결과와 개인 기여를 구분하기 위해, 현재 코드와 기록으로 역할을 확인할 수 없는 화면 디자인·통합 작업은 개인 기여로 적지 않았습니다.
 
-동일 데이터셋(HAM10000, 7-class) 기준 관련 연구는 다음과 같다.
+## 실행 방법
 
-| 연구 | 모델 | 정확도 | 추가 지표 |
-|---|---|---|---|
-| Adebiyi et al. (2024) | ALBEF | 94.11% | AUCROC 0.9426 |
-| Utsha Saha et al. (2024) | YOLOv8x-cls | 86.2% | Precision 82.1%, F1 77.0% |
-| Islam Cahya Wicaksana et al. (2025) | YOLOv11x-cls | 84.72% | Recall 84.74%, F1 84.06% |
-| Xiaoyi Liu et al. (2024) | Skin Net | 86.7% | AUC 0.96 |
+### 공개용 UI 확인
 
-## Why Top-3
+웹 화면은 정적 파일로 열 수 있습니다.
 
-단일 예측 결과만 제시할 경우 모델의 예측 불확실성을 사용자가 인지할 수 없다. 의료 AI에서는 Top-N 확률을 함께 제시하는 방식이 국제적으로 권장되며, 특히 Nevus와 Melanoma, BKL과 AKIEC처럼 임상적으로도 구분이 어려운 병변 간 시각적 유사성을 고려할 때 Top-1만 제시하면 오진 가능성이 발생할 수 있다.
-
-관련 연구에 따르면 Top-1 정확도는 53.6%에 그치는 반면 Top-3 정확도는 75%로 크게 상승하며, 이는 일반인의 Top-3 진단 정확도(76%)와 유사한 수준이다. Top-5 정확도는 89%로 피부과 전문의의 Top-3 정확도(90%)와 유사하지만, 정보 과잉으로 실용성이 떨어진다는 지적이 있다. 종합적으로 Top-3는 전문의 수준에 근접한 정확도를 유지하면서도 정보 과부하를 방지할 수 있는 균형점으로 판단하여 채택하였다.
-
-## Web Application
-
-`public/`은 Firebase Hosting 기반 정적 웹 애플리케이션이다.
-
-```text
-Skin Filter Model Load
-→ Lesion Classification Model Load
-→ Image Input (Upload / Camera)
-→ Tensor Preprocessing (Resize 224x224, Normalize)
-→ Skin Filter Inference
-→ Lesion Classification Inference (Skin으로 판정된 경우만)
-→ Top-3 Result Display
-→ Firestore / Realtime Database Log
-```
-
-두 모델 모두 브라우저에서 직접 추론하며, 이미지 원본은 서버로 전송되지 않고 클라이언트에서 처리된다. 단, 사용자가 결과 저장에 동의한 경우 Firebase Storage에 이미지가 업로드된다.
-
-## Requirements
-
-모델 학습 및 변환에 사용하는 주요 패키지는 다음과 같다.
-
-```text
-tensorflow
-tensorflowjs
-pandas
-scikit-learn
-matplotlib
-seaborn
-```
-
-설치 명령어는 다음과 같다.
-
-```bash
-pip install tensorflow tensorflowjs pandas scikit-learn matplotlib seaborn
-```
-
-웹 애플리케이션은 별도 빌드 과정 없이 정적 파일로 구동된다. 로컬 실행 예시는 다음과 같다.
-
-```bash
-cp public/config.example.js public/config.js
+```powershell
 cd public
 python -m http.server 8080
 ```
 
-Firebase Hosting 배포 예시는 다음과 같다.
+브라우저에서 `http://127.0.0.1:8080`으로 접속합니다. 모델 가중치가 없는 공개본에서는 분류 실행 버튼이 비활성화되는 것이 정상입니다.
 
-```bash
-firebase login
-firebase deploy
-```
+### 로컬 모델을 보유한 경우
 
-## Repository Policy
+모델 사용 권한이 있는 경우 [`public/models/README.md`](public/models/README.md)의 경로에 TensorFlow.js 모델과 가중치 shard를 배치합니다. 가중치와 변환 산출물은 Git에서 제외됩니다.
 
-다음 파일은 GitHub 저장소에 포함하지 않는다.
+### 학습 재현
 
-```text
-public/config.js (Firebase 실제 프로젝트 키)
-HAM10000 원본 이미지 및 메타데이터
-.firebase/ 캐시 디렉토리
-.ipynb_checkpoints/
-```
+데이터셋 준비와 패키지 설치, 경로 설정은 [`training/README.md`](training/README.md)를 따릅니다. 공개 저장소에는 HAM10000 원본 데이터와 모델 파일이 없으며, 정리 과정에서 노트북을 재실행하지 않았습니다.
 
-## Development Status
+## 제한 사항과 출처
 
-현재 포함된 구현 범위는 다음과 같다.
-
-- HAM10000 기반 데이터 전처리 및 train/val 분할
-- MobileNet 전이학습 모델 구조
-- Class Weight 기반 클래스 불균형 보정
-- 학습 곡선 및 Confusion Matrix 평가
-- Keras → TensorFlow.js 모델 변환
-- 피부 여부 사전 필터 모델
-- 병변 7종 분류 및 Top-3 확률 제시
-- 이미지 업로드 및 카메라 촬영 입력
-- Firebase Firestore, Storage, Realtime Database 연동
-- 진단 기록 히스토리 페이지
-
-## Expected Impact
-
-- **조기 진단 가능**: 육안 검사의 한계 보완, 진단 지연 문제 감소
-- **의료 접근성 향상**: 이미지 업로드만으로 진단 가능, 대기 시간 감소
-- **진단 일관성 향상**: 표준화된 딥러닝 기반 알고리즘으로 일관된 결과 제공
-- **자가 진단 보조**: 간편한 병변 상태 확인을 통한 심리적 안정감 제공
-
-## Notes
-
-본 프로젝트는 피부 병변 분류 모델의 학부 팀 프로젝트(설계 및 프로젝트 심화 I) 결과물이다.
-
-분류 결과는 연구 및 학습 목적의 보조 지표이며, 실제 의료 진단 또는 치료 판단 목적으로 사용하지 않는다. 피부 병변이 의심되는 경우 반드시 전문의와 상담해야 한다.
+- 학습 결과의 원본 로그와 가중치를 공개하지 않아 성능 수치를 이 저장소만으로 독립 재현할 수 없습니다.
+- 모바일 카메라로 촬영한 이미지, 조명·피부색·촬영 장치가 다른 환경에서의 성능을 이 프로젝트가 입증하지 않습니다.
+- 병변 이미지 분류 결과는 의료 진단이나 치료 판단에 사용하면 안 됩니다.
+- HAM10000 데이터셋은 [공식 저장소](https://doi.org/10.7910/DVN/DBW86T)의 이용 조건과 인용 지침에 따라 별도로 받아야 합니다.
+- TensorFlow.js 모델과 Keras 학습 코드는 개인이 적법하게 보유한 모델과 데이터 환경에서만 실행해야 합니다.
