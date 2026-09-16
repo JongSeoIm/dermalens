@@ -1,0 +1,45 @@
+:root {
+  color-scheme: light;
+  font-family: Arial, "Malgun Gothic", sans-serif;
+  color: #17251d;
+  background: #f4f8f4;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+.page-shell { width: min(960px, calc(100% - 32px)); margin: 0 auto; padding: 48px 0 72px; }
+.page-shell-narrow { width: min(760px, calc(100% - 32px)); }
+.hero { border-bottom: 1px solid #c9dacd; padding-bottom: 28px; }
+.compact-hero { margin-bottom: 28px; }
+.eyebrow { color: #2f6b43; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; margin: 0 0 10px; }
+h1, h2 { margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.08; }
+h2 { font-size: 1.35rem; }
+.hero > p:not(.eyebrow) { color: #4b5f50; line-height: 1.65; max-width: 720px; }
+nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+nav a, .button { border-radius: 8px; font: inherit; font-weight: 700; padding: 10px 14px; text-decoration: none; }
+nav a { border: 1px solid #2f6b43; color: #245435; }
+.notice, .workspace, .results, .content-section { background: #fff; border: 1px solid #dce8de; border-radius: 14px; margin-top: 24px; padding: 24px; }
+.notice { border-left: 4px solid #2f6b43; }
+.notice p, .content-section p, .content-section li { line-height: 1.7; }
+.section-heading { display: grid; gap: 8px; }
+.status { color: #536b59; margin: 0; }
+.status[data-kind="error"] { color: #ad2831; }
+.status[data-kind="success"] { color: #176b3a; }
+.upload-layout { align-items: center; display: grid; gap: 24px; grid-template-columns: minmax(0, 1.4fr) minmax(220px, 0.6fr); margin-top: 24px; }
+.image-preview { align-items: center; background: #edf4ee; border: 1px dashed #99b8a0; border-radius: 10px; display: flex; justify-content: center; min-height: 280px; overflow: hidden; padding: 20px; text-align: center; }
+.image-preview img { display: block; max-height: 360px; max-width: 100%; object-fit: contain; }
+.controls { display: grid; gap: 12px; }
+input[type="file"] { height: 1px; opacity: 0; overflow: hidden; position: absolute; width: 1px; }
+.button { border: 0; cursor: pointer; text-align: center; }
+.button-primary { background: #28683d; color: #fff; }
+.button-secondary { background: #e7f0e9; color: #1e4a2b; }
+.button:disabled { cursor: not-allowed; opacity: 0.55; }
+.control-help { color: #607365; font-size: 0.9rem; line-height: 1.5; margin: 0; }
+.prediction-list { display: grid; gap: 10px; margin: 20px 0 0; padding-left: 22px; }
+.prediction-list li { line-height: 1.6; }
+
+@media (max-width: 680px) {
+  .page-shell { padding-top: 32px; }
+  .upload-layout { grid-template-columns: 1fr; }
+}

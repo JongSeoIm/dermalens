@@ -13,6 +13,8 @@ public/config.js
 *.keras
 *.bin
 final_model_kaggle_version/
+public/models/skin-filter/
+public/models/lesion-classifier/
 
 # 사용자 업로드 이미지와 진단 기록 내보내기
 records/
