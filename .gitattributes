@@ -1,0 +1,8 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# 원본 형식을 보존하는 외부·보관 자료의 공백 검사를 제외한다.
+documentation/course-materials/2025_역설계/acid_rain_game/** -whitespace
+legacy/jscript/predict201.js -whitespace
+legacy/jscript/predict202.js -whitespace
+public/css/w3*.css -whitespace
