@@ -7,6 +7,7 @@
   <img src="https://img.shields.io/badge/TensorFlow.js-FF6F00?style=flat-square&logo=tensorflow&logoColor=white" alt="TensorFlow.js">
   <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/Keras-D00000?style=flat-square&logo=keras&logoColor=white" alt="Keras">
+  <img src="https://img.shields.io/badge/Kotlin-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin">
 </p>
 
 > 이 저장소는 2025-1학기 4인 팀 프로젝트를 포트폴리오용으로 다시 정리한 공개 버전입니다. 이미지 분류 결과는 의료 진단이나 치료 판단을 대체하지 않습니다.
@@ -24,19 +25,20 @@
 
 | 구성 요소 | 실제 역할 | 코드 근거 |
 | --- | --- | --- |
-| 공개용 웹 화면 | 이미지 선택, 모델 상태, 결과 영역과 사용 범위 표시 | [`public/index.html`](public/index.html), [`public/styles.css`](public/styles.css) |
+| 공개용 웹 화면 | 사진 선택·촬영, 모델 상태, 결과 영역과 사용 범위 표시 | [`public/index.html`](public/index.html), [`public/styles.css`](public/styles.css) |
 | 브라우저 추론 흐름 | 이미지 전처리, 피부 사전 필터, 7개 범주 확률 정렬과 Top-3 표시 | [`public/app.js`](public/app.js) |
 | 모델 배치 안내 | 로컬 TensorFlow.js 모델 경로와 공개 제외 범위 설명 | [`public/models/README.md`](public/models/README.md) |
-| 학습 코드 | HAM10000 기반 데이터 분할, MobileNet 전이학습, 클래스 가중치와 평가 흐름 | [`training/Final_SkinDisease.ipynb`](training/Final_SkinDisease.ipynb) |
+| 학습 코드 | HAM10000 기반 7개 병변 분류와 피부 여부 필터 학습·평가 흐름 | [`training/MobileNet_training.ipynb`](training/MobileNet_training.ipynb) |
+| Android WebView | 웹 앱 주소를 설정해 사진 선택 기능을 제공하는 Android 클라이언트 | [`android/README.md`](android/README.md) |
 
 추론 코드의 세부 흐름과 공개용 구조 선택은 [웹 구조와 데이터 경계](docs/architecture.md)에 정리했습니다.
 
 ## UI 프로토타입
 
-| 이미지 선택 화면 | 모델 미포함 상태 | 기록 정책 |
-| --- | --- | --- |
-| 이미지 미리보기와 파일 선택 UI를 제공합니다. | 가중치가 없을 때 실행 버튼을 비활성화하고 이유를 표시합니다. | 이미지와 결과를 외부 서비스에 저장하지 않는 공개본 정책을 안내합니다. |
-| [`index.html`](public/index.html) | [`app.js`](public/app.js) | [`history.html`](public/history.html) |
+| 사진 선택·촬영 및 모델 상태 | 기록 정책 |
+| --- | --- |
+| ![이미지 선택 화면과 모델 미포함 안내](docs/images/main-screen.png) | ![기록 정책 화면](docs/images/privacy-screen.png) |
+| 사진 선택과 촬영 입력을 제공하며, 공개본에서는 모델 가중치가 없어 분류 결과를 표시하지 않습니다. [`index.html`](public/index.html) · [`app.js`](public/app.js) | 이미지와 결과를 외부 서비스에 저장하지 않는 공개본의 데이터 경계를 안내합니다. [`history.html`](public/history.html) |
 
 공개 저장소에는 실제 피부 병변 이미지나 개인 진단 기록이 포함되지 않습니다. UI 캡처를 추가할 때도 개인정보가 없는 테스트 상태만 사용합니다.
 
@@ -75,7 +77,7 @@ cd public
 python -m http.server 8080
 ```
 
-브라우저에서 `http://127.0.0.1:8080`으로 접속합니다. 모델 가중치가 없는 공개본에서는 분류 실행 버튼이 비활성화되는 것이 정상입니다.
+브라우저에서 `http://127.0.0.1:8080`으로 접속합니다. 모델 가중치가 없는 공개본에서는 사진 미리보기만 가능하고 분류 결과가 표시되지 않는 것이 정상입니다.
 
 ### 로컬 모델을 보유한 경우
 
@@ -85,10 +87,15 @@ python -m http.server 8080
 
 데이터셋 준비와 패키지 설치, 경로 설정은 [`training/README.md`](training/README.md)를 따릅니다. 공개 저장소에는 HAM10000 원본 데이터와 모델 파일이 없으며, 정리 과정에서 노트북을 재실행하지 않았습니다.
 
+### Android WebView 확인
+
+Android Studio에서 [`android/`](android/) 폴더를 열고, `webAppUrl` Gradle 속성에 배포한 웹 앱의 HTTPS 주소를 지정합니다. 원본 Firebase 호스팅 주소는 공개본에 포함하지 않았습니다.
+
 ## 제한 사항과 출처
 
 - 학습 결과의 원본 로그와 가중치를 공개하지 않아 성능 수치를 이 저장소만으로 독립 재현할 수 없습니다.
 - 모바일 카메라로 촬영한 이미지, 조명·피부색·촬영 장치가 다른 환경에서의 성능을 이 프로젝트가 입증하지 않습니다.
 - 병변 이미지 분류 결과는 의료 진단이나 치료 판단에 사용하면 안 됩니다.
+- 원본 구현의 Firebase 저장·조회 기능과 호스팅 주소는 공개본에서 제거했습니다.
 - HAM10000 데이터셋은 [공식 저장소](https://doi.org/10.7910/DVN/DBW86T)의 이용 조건과 인용 지침에 따라 별도로 받아야 합니다.
 - TensorFlow.js 모델과 Keras 학습 코드는 개인이 적법하게 보유한 모델과 데이터 환경에서만 실행해야 합니다.
