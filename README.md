@@ -21,10 +21,16 @@
 ## 데이터셋 및 클래스 구성
 
 - **데이터셋**: [HAM10000](https://doi.org/10.7910/DVN/DBW86T)
-- **출처**: [ISIC Archive](https://www.isic-archive.com/)
+- **원 논문**: [Tschandl et al., 2018](https://doi.org/10.1038/sdata.2018.161)
 - **구성**: 피부 병변 이미지와 7개 레이블
 - **클래스**: `akiec`, `bcc`, `bkl`, `df`, `mel`, `nv`, `vasc`
-- **선정 기준**: HAM10000의 원래 레이블 체계를 사용해 학습 데이터와 결과 표시 기준을 일관되게 유지
+
+### 7개 클래스 선정 이유
+
+- [ISIC 2018 Challenge](https://challenge.isic-archive.com/data/)의 7개 범주 진단 분류 과제 활용
+- 임상적으로 자주 다루는 색소성 피부 병변 범주의 포함
+- 기존 연구와의 비교 및 재현 가능한 학습 기준 확보
+- 클래스 간 시각적 유사성과 병변 형태의 다양성을 함께 다루기 위한 구성
 
 ## 웹 화면
 
