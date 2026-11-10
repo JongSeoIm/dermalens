@@ -20,27 +20,11 @@
 
 ## 데이터셋 및 클래스 구성
 
-HAM10000 데이터셋의 피부 병변 이미지와 7개 레이블 구성을 학습에 사용했습니다.
-HAM10000의 원래 7개 레이블 체계를 사용해 학습 데이터와 결과 표시 기준을 일관되게 유지했습니다.
-원본 데이터셋과 모델 가중치는 공개 저장소에 포함하지 않았습니다.
-
-<table align="center">
-  <thead>
-    <tr>
-      <th>코드</th>
-      <th>분류 범주</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr><td align="center">akiec</td><td>광선각화증 및 상피내암</td></tr>
-    <tr><td align="center">bcc</td><td>기저세포암</td></tr>
-    <tr><td align="center">bkl</td><td>양성 각화증 계열 병변</td></tr>
-    <tr><td align="center">df</td><td>피부 섬유종</td></tr>
-    <tr><td align="center">mel</td><td>흑색종</td></tr>
-    <tr><td align="center">nv</td><td>모반·점</td></tr>
-    <tr><td align="center">vasc</td><td>혈관 병변</td></tr>
-  </tbody>
-</table>
+- **데이터셋**: [HAM10000](https://doi.org/10.7910/DVN/DBW86T)
+- **출처**: [ISIC Archive](https://www.isic-archive.com/)
+- **구성**: 피부 병변 이미지와 7개 레이블
+- **클래스**: `akiec`, `bcc`, `bkl`, `df`, `mel`, `nv`, `vasc`
+- **선정 기준**: HAM10000의 원래 레이블 체계를 사용해 학습 데이터와 결과 표시 기준을 일관되게 유지
 
 ## 웹 화면
 
@@ -53,40 +37,33 @@ HAM10000의 원래 7개 레이블 체계를 사용해 학습 데이터와 결과
   </thead>
   <tbody>
     <tr>
-      <td align="center"><img src="docs/images/classification-result.png" width="300" alt="피부 병변 Top-3 결과 화면"></td>
-      <td align="center"><img src="docs/images/non-skin-block.png" width="300" alt="비피부 입력 차단 화면"></td>
+      <td align="center"><img src="docs/images/classification-result.png" width="300" height="338" alt="피부 병변 Top-3 결과 화면"></td>
+      <td align="center"><img src="docs/images/non-skin-block.png" width="300" height="338" alt="비피부 입력 차단 화면"></td>
     </tr>
   </tbody>
 </table>
 
 <p align="center">피부로 판정된 이미지는 Top-3 후보를 표시하고, 비피부 입력은 병변 분류 전에 차단합니다.</p>
 
-위 화면은 팀의 최종 발표 자료에 기록된 동작 화면을 정리한 것입니다.
-Top-3 결과와 진단 기록 예시에 사용된 병변 이미지는 `ISIC_0024319.jpg`입니다.
+## Top-3 선정 이유
 
-## 원본 구현 추가 화면
+- **후보 비교**: 외형이 유사한 병변을 단일 결과로 단정하지 않고, 가능성이 높은 후보를 함께 확인
+- **판단 보조**: 첫 번째 후보 외에 두 번째·세 번째 후보도 제시해 분류 결과의 맥락 제공
+- **정보량 균형**: 단일 결과의 한계와 너무 많은 후보로 인한 정보 과부하 사이에서 균형 고려
 
-<table align="center">
-  <thead>
-    <tr>
-      <th>프로젝트 안내</th>
-      <th>원본 진단 기록 조회</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td align="center"><img src="docs/images/project-guide.png" width="360" alt="프로젝트 안내 화면"></td>
-      <td align="center"><img src="docs/images/diagnosis-history.png" width="360" alt="원본 진단 기록 조회 화면"></td>
-    </tr>
-    <tr>
-      <td align="center">최종 발표 당시 사용 방법과 모델 한계를 안내한 화면입니다.</td>
-      <td align="center">날짜·병변 유형 검색과 정렬 기능을 제공했습니다.</td>
-    </tr>
-  </tbody>
-</table>
+## 모델 및 학습 흐름
 
-진단 기록 조회는 Firebase에 이미지와 예측 결과를 저장하던 원본 구현의 기능입니다.
-공개본에서는 실제 피부 이미지와 기록을 보호하기 위해 해당 기능을 제외했습니다.
+- **사용 모델**: MobileNet 기반 CNN
+- **선정 이유**
+  - Depthwise Separable Convolution으로 일반 합성곱보다 연산량과 파라미터 수를 줄일 수 있음
+  - 모바일 환경의 이미지 분류 흐름에 적용하기 적합함
+  - 사전학습 모델을 활용한 전이학습을 지원함
+
+### 원본 앱 흐름
+
+<p align="center">
+  <img src="docs/images/app-flow.png" width="900" alt="원본 앱 흐름도">
+</p>
 
 ## 학습 과정 비교
 
@@ -112,8 +89,7 @@ Top-3 결과와 진단 기록 예시에 사용된 병변 이미지는 `ISIC_0024
   </tbody>
 </table>
 
-최종 발표 자료에 기록된 이전·현재 Top-3 학습 실행의 손실·정확도 곡선입니다.
-그래프는 학습 과정의 추이를 보여 주는 자료이며, 독립 테스트 세트의 성능 지표가 아닙니다.
+<p align="center">최종 발표 자료에 기록된 이전·현재 Top-3 학습 실행의 손실·정확도 곡선입니다.</p>
 
 ## 내가 담당한 역할
 
