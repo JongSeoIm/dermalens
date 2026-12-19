@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/Kotlin-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin">
 </p>
 
-- 진행 기간: 2025.03–2025.06
+- 진행 기간: 2025.03 – 2025.06
 - 참여 인원: 4명
 
 ## 문제와 목적
@@ -37,14 +37,14 @@
 <table align="center">
   <thead>
     <tr>
-      <th>피부 병변 Top-3 결과</th>
-      <th>비피부 입력 차단</th>
+      <th width="600">피부 병변 Top-3 결과</th>
+      <th width="600">비피부 입력 차단</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td align="center"><img src="docs/images/classification-result.png" width="300" height="338" alt="피부 병변 Top-3 결과 화면"></td>
-      <td align="center"><img src="docs/images/non-skin-block.png" width="300" height="338" alt="비피부 입력 차단 화면"></td>
+      <td align="center"><img src="docs/images/classification-result.png" width="360" alt="피부 병변 Top-3 결과 화면"></td>
+      <td align="center"><img src="docs/images/non-skin-block.png" width="360" alt="비피부 입력 차단 화면"></td>
     </tr>
   </tbody>
 </table>
@@ -57,7 +57,7 @@
 - **판단 보조**: 첫 번째 후보 외에 두 번째·세 번째 후보도 제시해 분류 결과의 맥락 제공
 - **정보량 균형**: 단일 결과의 한계와 너무 많은 후보로 인한 정보 과부하 사이에서 균형 고려
 
-## 모델 및 학습 흐름
+## 모델 선정
 
 - **사용 모델**: MobileNet 기반 CNN
 - **선정 이유**
@@ -65,37 +65,47 @@
   - 모바일 환경의 이미지 분류 흐름에 적용하기 적합함
   - 사전학습 모델을 활용한 전이학습을 지원함
 
-### 원본 앱 흐름
+## 학습 방법
 
-<p align="center">
-  <img src="docs/images/app-flow.png" width="900" alt="원본 앱 흐름도">
-</p>
+<table align="center">
+  <thead>
+    <tr><th width="300">데이터 증강</th><th width="300">클래스 가중치</th><th width="300">전이학습</th><th width="300">Early Stopping</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>학습 중 실시간으로 이미지를 증강해 클래스 불균형을 완화하고 과적합을 줄였습니다.</td>
+      <td><code>class_weight='balanced'</code>로 적은 클래스의 손실 비중을 높였습니다.</td>
+      <td>사전학습 MobileNet의 전체 레이어를 학습해 피부 병변 데이터에 맞췄습니다.</td>
+      <td>70 epoch까지 계속 학습되던 문제를 검증 성능이 멈추면 자동 중단하도록 바꾸고 최적 모델을 저장했습니다.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## 학습 과정 비교
 
 <table align="center">
   <thead>
     <tr>
-      <th>지표</th>
-      <th>이전 실행</th>
-      <th>현재 실행</th>
+      <th width="120">지표</th>
+      <th width="540">이전 실행</th>
+      <th width="540">현재 실행</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <th>손실</th>
-      <td align="center"><img src="docs/images/previous-loss.png" width="280" alt="이전 실행의 학습 및 검증 손실"></td>
-      <td align="center"><img src="docs/images/current-loss.png" width="280" alt="현재 실행의 학습 및 검증 손실"></td>
+      <td align="center"><img src="docs/images/previous-loss.png" width="420" alt="이전 실행의 학습 및 검증 손실"></td>
+      <td align="center"><img src="docs/images/current-loss.png" width="420" alt="현재 실행의 학습 및 검증 손실"></td>
     </tr>
     <tr>
       <th>정확도</th>
-      <td align="center"><img src="docs/images/previous-accuracy.png" width="280" alt="이전 실행의 학습 및 검증 정확도"></td>
-      <td align="center"><img src="docs/images/current-accuracy.png" width="280" alt="현재 실행의 학습 및 검증 정확도"></td>
+      <td align="center"><img src="docs/images/previous-accuracy.png" width="420" alt="이전 실행의 학습 및 검증 정확도"></td>
+      <td align="center"><img src="docs/images/current-accuracy.png" width="420" alt="현재 실행의 학습 및 검증 정확도"></td>
     </tr>
   </tbody>
 </table>
 
-<p align="center">최종 발표 자료에 기록된 이전·현재 Top-3 학습 실행의 손실·정확도 곡선입니다.</p>
+<p align="center">최종 발표 자료에 기록된 이전·현재 Top-3 학습 실행의 손실·정확도 곡선입니다.<br>원본 학습 기록이 남아 있지 않아 발표 자료의 그래프에서 값을 읽어 같은 축으로 다시 그렸으며, 원본과 소수점 단위로 다를 수 있습니다.</p>
 
 ## 내가 담당한 역할
 
